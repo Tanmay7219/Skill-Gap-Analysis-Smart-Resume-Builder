@@ -7,7 +7,7 @@ import './index.css'
 import App from './App.jsx'
 
 const routes = (
-  <BrowserRouter>
+  <BrowserRouter basename={import.meta.env.BASE_URL}>
     <UserProvider>
       <App />
     </UserProvider>
