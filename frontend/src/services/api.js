@@ -2,20 +2,40 @@ const TOKEN_KEY = 'careercraft-api-token'
 const configuredBase = import.meta.env.VITE_API_BASE_URL || '/api'
 const API_BASE = configuredBase.replace(/\/+$/, '')
 
+function getBrowserStorage(name) {
+  try {
+    return window[name]
+  } catch {
+    return null
+  }
+}
+
 export function readToken() {
-  return sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || ''
+  try {
+    return getBrowserStorage('sessionStorage')?.getItem(TOKEN_KEY)
+      || getBrowserStorage('localStorage')?.getItem(TOKEN_KEY)
+      || ''
+  } catch {
+    // A blocked storage API must never prevent the public frontend from rendering.
+    return ''
+  }
 }
 
 export function saveToken(token, remember = false) {
-  sessionStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(TOKEN_KEY)
-  const storage = remember ? localStorage : sessionStorage
-  storage.setItem(TOKEN_KEY, token)
+  const session = getBrowserStorage('sessionStorage')
+  const local = getBrowserStorage('localStorage')
+  try { session?.removeItem(TOKEN_KEY) } catch { /* Storage may be blocked. */ }
+  try { local?.removeItem(TOKEN_KEY) } catch { /* Storage may be blocked. */ }
+  try {
+    ;(remember ? local : session)?.setItem(TOKEN_KEY, token)
+  } catch {
+    // Authentication persistence is unavailable, but the public site can still run.
+  }
 }
 
 export function clearToken() {
-  sessionStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(TOKEN_KEY)
+  try { getBrowserStorage('sessionStorage')?.removeItem(TOKEN_KEY) } catch { /* Ignore blocked storage. */ }
+  try { getBrowserStorage('localStorage')?.removeItem(TOKEN_KEY) } catch { /* Ignore blocked storage. */ }
 }
 
 async function request(path, { method = 'GET', body, token = readToken(), isMultipart = false } = {}) {
