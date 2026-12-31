@@ -16,7 +16,7 @@ export default function ThemeToggle() {
     try {
       window.localStorage.setItem('careercraft-theme', dark ? 'dark' : 'light')
     } catch {
-      // Theme switching still works for this visit if browser storage is disabled.
+      // Theme switching continues to work for this visit if browser storage is blocked.
     }
   }, [dark])
 
