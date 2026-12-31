@@ -65,3 +65,36 @@ mvn package
 Tests use an isolated in-memory H2 database; actual MySQL connection and persistence require the local MySQL settings above.
 
 See [API_DOCUMENTATION.md](./API_DOCUMENTATION.md) for routes and request shapes.
+
+ 
+## Deploy the API and MySQL database
+
+The GitHub Pages workflow publishes only the frontend. To enable sign-up, login, resume persistence, and skill-gap API calls online, deploy this Spring Boot service and a MySQL database separately.
+
+This repository includes `backend/Dockerfile`. On Railway, create a project with:
+1. A MySQL database service.
+2. A GitHub repository service connected to this repository, with the service Root Directory set to `/backend`. Railway will use the Dockerfile in that directory.
+
+Add these backend service variables. Replace the MySQL service reference name with the exact name shown on your Railway project canvas (for example, `MySQL`):
+
+```text
+MYSQL_HOST=${{MySQL.MYSQLHOST}}
+MYSQL_PORT=${{MySQL.MYSQLPORT}}
+MYSQL_DATABASE=${{MySQL.MYSQLDATABASE}}
+MYSQL_USER=${{MySQL.MYSQLUSER}}
+MYSQL_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+MYSQL_SSL=false
+JWT_SECRET=<generate a strong random Base64 secret>
+CORS_ALLOWED_ORIGINS=https://tanmay7219.github.io
+```
+
+Keep the MySQL service private inside the same Railway project. Do not commit database passwords or JWT secrets to GitHub.
+
+After Railway generates a public API domain, add these repository Actions variables under Settings → Secrets and variables → Actions → Variables:
+
+- `VITE_API_BASE_URL`: the backend public URL ending in `/api`, for example `https://your-api-domain.up.railway.app/api`.
+- `VITE_GOOGLE_CLIENT_ID`: optional Google OAuth web client ID. Leave it unset if Google sign-in is not configured.
+
+Then rerun the `Deploy CareerCraft Frontend to GitHub Pages` workflow. Confirm the API health endpoint returns `{"status":"ok","database":"connected"}` at `<backend-domain>/api/health`.
+
+The API health endpoint checks the database connection. A successful frontend deployment alone does not mean these backend features are online.
